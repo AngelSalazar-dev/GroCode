@@ -30,17 +30,23 @@ function SignInContent() {
     const email = formData.get("email") as string
     const password = formData.get("password") as string
 
-    const result = await signIn("credentials", {
-      email,
-      password,
-      redirect: false,
-    })
+    try {
+      const result = await signIn("credentials", {
+        email,
+        password,
+        redirect: false,
+      })
 
-    if (result?.error) {
-      setError("Email o contraseña incorrectos")
+      if (result?.error) {
+        setError("Email o contraseña incorrectos")
+        setIsLoading(false)
+      } else {
+        router.push("/feed")
+        router.refresh()
+      }
+    } catch {
+      setError("No se pudo iniciar sesión. Inténtalo de nuevo.")
       setIsLoading(false)
-    } else {
-      router.push("/feed")
     }
   }
 

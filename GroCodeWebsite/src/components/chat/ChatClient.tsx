@@ -1,20 +1,42 @@
 "use client"
 
 import { useState, useEffect, useRef } from "react"
-import { MessageSquare, Send, Loader2, User } from "lucide-react"
+import { MessageSquare, Send, Loader2, User, ArrowLeft } from "lucide-react"
 import { motion } from "framer-motion"
-import { getChatChannels, getChatMessages, sendMessage } from "@/actions/chat"
+import { getChatMessages, sendMessage } from "@/actions/chat"
 import { timeAgo } from "@/lib/timeAgo"
+import { toast } from "sonner"
+
+interface ChatUser {
+  id: string
+  name: string | null
+  image: string | null
+  role?: string
+}
+
+interface ChatMessage {
+  id: string
+  content: string
+  createdAt: Date | string
+  sender: { id?: string; name: string | null; image?: string | null }
+}
+
+interface ChatChannel {
+  id: string
+  updatedAt: Date | string
+  users: ChatUser[]
+  messages: ChatMessage[]
+}
 
 interface ChatPageProps {
-  channels: any[]
+  channels: ChatChannel[]
   currentUserId: string
 }
 
 export default function ChatClient({ channels: initialChannels, currentUserId }: ChatPageProps) {
-  const [channels] = useState(initialChannels)
-  const [selectedChannel, setSelectedChannel] = useState<any>(null)
-  const [messages, setMessages] = useState<any[]>([])
+  const [channels, setChannels] = useState(initialChannels)
+  const [selectedChannel, setSelectedChannel] = useState<ChatChannel | null>(null)
+  const [messages, setMessages] = useState<ChatMessage[]>([])
   const [newMessage, setNewMessage] = useState("")
   const [loading, setLoading] = useState(false)
   const [sending, setSending] = useState(false)
@@ -28,14 +50,15 @@ export default function ChatClient({ channels: initialChannels, currentUserId }:
     scrollToBottom()
   }, [messages])
 
-  const selectChannel = async (channel: any) => {
+  const selectChannel = async (channel: ChatChannel) => {
     setSelectedChannel(channel)
     setLoading(true)
     try {
       const msgs = await getChatMessages(channel.id)
       setMessages(msgs)
     } catch {
-      // silently fail
+      setMessages([])
+      toast.error("No se pudo cargar la conversación.")
     } finally {
       setLoading(false)
     }
@@ -47,24 +70,28 @@ export default function ChatClient({ channels: initialChannels, currentUserId }:
 
     setSending(true)
     try {
-      const msg = await sendMessage(selectedChannel.id, newMessage)
+      const msg = await sendMessage(selectedChannel.id, newMessage.trim())
       setMessages(prev => [...prev, msg])
+      setChannels(prev => prev.map(channel => channel.id === selectedChannel.id
+        ? { ...channel, updatedAt: msg.createdAt, messages: [msg] }
+        : channel
+      ).sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()))
       setNewMessage("")
     } catch {
-      // silently fail
+      toast.error("No se pudo enviar el mensaje.")
     } finally {
       setSending(false)
     }
   }
 
-  const getOtherUser = (channel: any) => {
-    return channel.users.find((u: any) => u.id !== currentUserId) || channel.users[0]
+  const getOtherUser = (channel: ChatChannel) => {
+    return channel.users.find(u => u.id !== currentUserId) || channel.users[0]
   }
 
   return (
     <div className="flex h-[calc(100vh-64px)]">
       {/* Channels Sidebar */}
-      <div className="w-80 border-r border-border-gro flex flex-col bg-muted/[0.02]">
+      <div className={`${selectedChannel ? "hidden md:flex" : "flex"} w-full md:w-80 border-r border-border-gro flex-col bg-muted/[0.02]`}>
         <div className="p-4 border-b border-border-gro">
           <h2 className="font-black text-lg flex items-center gap-2">
             <MessageSquare className="w-5 h-5" />
@@ -93,7 +120,7 @@ export default function ChatClient({ channels: initialChannels, currentUserId }:
                 >
                   <div className="w-10 h-10 rounded-full bg-muted/10 overflow-hidden shrink-0">
                     {otherUser.image ? (
-                      <img src={otherUser.image} alt="" className="w-full h-full object-cover" />
+                      <img src={otherUser.image || undefined} alt="" className="w-full h-full object-cover" />
                     ) : (
                       <User className="w-full h-full p-2 text-muted" />
                     )}
@@ -119,14 +146,22 @@ export default function ChatClient({ channels: initialChannels, currentUserId }:
       </div>
 
       {/* Chat Area */}
-      <div className="flex-1 flex flex-col">
+      <div className={`${selectedChannel ? "flex" : "hidden md:flex"} flex-1 flex-col min-w-0`}>
         {selectedChannel ? (
           <>
             {/* Chat Header */}
-            <div className="px-6 py-4 border-b border-border-gro flex items-center gap-3">
+            <div className="px-4 sm:px-6 py-4 border-b border-border-gro flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => setSelectedChannel(null)}
+                className="md:hidden p-2 -ml-2 rounded-full text-muted hover:bg-muted/10"
+                aria-label="Volver a conversaciones"
+              >
+                <ArrowLeft className="w-4 h-4" />
+              </button>
               <div className="w-10 h-10 rounded-full bg-muted/10 overflow-hidden">
                 {getOtherUser(selectedChannel).image ? (
-                  <img src={getOtherUser(selectedChannel).image} alt="" className="w-full h-full object-cover" />
+                  <img src={getOtherUser(selectedChannel).image || undefined} alt="" className="w-full h-full object-cover" />
                 ) : (
                   <User className="w-full h-full p-2 text-muted" />
                 )}
@@ -138,7 +173,7 @@ export default function ChatClient({ channels: initialChannels, currentUserId }:
             </div>
 
             {/* Messages */}
-            <div className="flex-1 overflow-y-auto p-6 space-y-4">
+            <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
               {loading ? (
                 <div className="flex items-center justify-center h-full">
                   <Loader2 className="w-6 h-6 animate-spin text-muted" />
@@ -175,7 +210,7 @@ export default function ChatClient({ channels: initialChannels, currentUserId }:
 
             {/* Message Input */}
             <div className="p-4 border-t border-border-gro">
-              <form onSubmit={handleSend} className="flex items-center gap-3">
+              <form onSubmit={handleSend} className="flex items-center gap-2 sm:gap-3">
                 <input
                   type="text"
                   value={newMessage}

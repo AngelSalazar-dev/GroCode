@@ -5,6 +5,7 @@ import ThemeToggle from "./ThemeToggle"
 import LogoutButton from "./auth/LogoutButton"
 import NotificationPanel from "./notifications/NotificationPanel"
 import SearchBar from "./SearchBar"
+import MobileNavMenu from "./MobileNavMenu"
 
 import { prisma } from "@/lib/prisma"
 
@@ -66,6 +67,7 @@ export default async function Navbar() {
           )}
 
           <div className="flex items-center gap-1.5">
+            {session && <MobileNavMenu />}
             <ThemeToggle />
             {session ? (
               <>

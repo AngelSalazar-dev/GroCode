@@ -9,6 +9,8 @@ export async function toggleLike(postId: string) {
   if (!session?.user?.id) throw new Error("No autorizado")
 
   const userId = session.user.id
+  const post = await prisma.post.findUnique({ where: { id: postId }, select: { id: true } })
+  if (!post) throw new Error("Publicación no encontrada")
   
   const existing = await prisma.like.findUnique({
     where: { userId_postId: { userId, postId } }
@@ -29,6 +31,8 @@ export async function toggleBookmark(postId: string) {
   if (!session?.user?.id) throw new Error("No autorizado")
 
   const userId = session.user.id
+  const post = await prisma.post.findUnique({ where: { id: postId }, select: { id: true } })
+  if (!post) throw new Error("Publicación no encontrada")
   
   const existing = await prisma.bookmark.findUnique({
     where: { userId_postId: { userId, postId } }
@@ -48,9 +52,16 @@ export async function addComment(postId: string, content: string) {
   const session = await auth()
   if (!session?.user?.id) throw new Error("No autorizado")
 
+  const normalizedContent = content.trim()
+  if (!normalizedContent || normalizedContent.length > 1000) {
+    throw new Error("El comentario debe tener entre 1 y 1000 caracteres")
+  }
+  const post = await prisma.post.findUnique({ where: { id: postId }, select: { id: true } })
+  if (!post) throw new Error("Publicación no encontrada")
+
   await prisma.comment.create({
     data: {
-      content,
+      content: normalizedContent,
       postId,
       userId: session.user.id
     }

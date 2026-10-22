@@ -66,10 +66,14 @@ export async function sendMessage(channelId: string, content: string) {
   })
 
   if (!channel) throw new Error("Canal no encontrado")
+  const normalizedContent = content.trim()
+  if (!normalizedContent || normalizedContent.length > 2000) {
+    throw new Error("El mensaje debe tener entre 1 y 2000 caracteres")
+  }
 
   const message = await prisma.chatMessage.create({
     data: {
-      content,
+      content: normalizedContent,
       senderId: session.user.id,
       channelId,
     },

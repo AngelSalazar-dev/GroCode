@@ -1,9 +1,8 @@
 "use client"
 
 import { useState } from "react"
-import { useRouter } from "next/navigation"
 import { motion, AnimatePresence } from "framer-motion"
-import PostCard from "@/components/feed/PostCard"
+import PostCard, { type PostCardPost } from "@/components/feed/PostCard"
 import Link from "next/link"
 import { Plus, Flame, Star, Clock, Hash, ChevronDown, ChevronRight } from "lucide-react"
 
@@ -28,7 +27,7 @@ const CATEGORIES = [
 ]
 
 interface FeedClientProps {
-  posts: any[]
+  posts: PostCardPost[]
   currentUserId?: string
 }
 
@@ -41,8 +40,6 @@ export default function FeedClient({ posts, currentUserId }: FeedClientProps) {
   const [activeChannel, setActiveChannel] = useState(initialChannel)
   const [activeCategory, setActiveCategory] = useState("trending")
   const [channelsOpen, setChannelsOpen] = useState(true)
-  const router = useRouter()
-
   const filteredPosts = activeChannel === "general" ? posts : posts.filter(p => p.channel === activeChannel)
 
   const sortedPosts = [...filteredPosts].sort((a, b) => {
@@ -65,7 +62,7 @@ export default function FeedClient({ posts, currentUserId }: FeedClientProps) {
   })
 
   return (
-    <div className="flex h-[calc(100vh-64px)] overflow-hidden">
+    <div className="flex min-h-[calc(100vh-64px)] overflow-hidden">
       {/* Discord-style Sidebar */}
       <aside className="hidden lg:flex flex-col w-64 shrink-0 border-r border-border-gro bg-muted/[0.02] overflow-y-auto">
         <div className="p-4 border-b border-border-gro">
@@ -108,7 +105,7 @@ export default function FeedClient({ posts, currentUserId }: FeedClientProps) {
                 exit={{ opacity: 0, height: 0 }}
                 className="space-y-0.5 overflow-hidden"
               >
-                {CHANNELS.map(({ id, label, icon }) => {
+                {CHANNELS.map(({ id, label }) => {
                   const channelPostsCount = posts.filter(p => p.channel === id || (id === 'general' && !p.channel)).length;
                   return (
                     <button
@@ -151,11 +148,11 @@ export default function FeedClient({ posts, currentUserId }: FeedClientProps) {
       {/* Main Content */}
       <div className="flex-1 flex flex-col overflow-hidden">
         {/* Channel Header */}
-        <div className="px-6 py-4 border-b border-border-gro flex items-center justify-between shrink-0 bg-background/50 backdrop-blur-sm">
+        <div className="px-4 sm:px-6 py-4 border-b border-border-gro flex items-center justify-between gap-3 shrink-0 bg-background/50 backdrop-blur-sm">
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-2">
               <Hash className="w-5 h-5 text-muted" />
-              <h1 className="font-black text-lg tracking-tight">
+              <h1 className="font-black text-base sm:text-lg tracking-tight">
                 {CHANNELS.find(c => c.id === activeChannel)?.label ?? "general"}
               </h1>
             </div>
@@ -165,14 +162,14 @@ export default function FeedClient({ posts, currentUserId }: FeedClientProps) {
           </div>
           <Link
             href="/feed/new"
-            className="gro-btn gro-btn-primary !py-2 !px-5 !rounded-full !text-xs flex items-center gap-2"
+            className="gro-btn gro-btn-primary !py-2 !px-3 sm:!px-5 !rounded-full !text-xs flex items-center gap-2 shrink-0"
           >
             <Plus className="w-3.5 h-3.5" /> Publicar
           </Link>
         </div>
 
         {/* Posts Feed */}
-        <div className="flex-1 overflow-y-auto p-6">
+        <div className="flex-1 overflow-y-auto p-3 sm:p-6">
           <div className="max-w-3xl mx-auto space-y-6">
             <AnimatePresence mode="wait">
               <motion.div

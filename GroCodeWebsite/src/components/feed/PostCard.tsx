@@ -8,19 +8,29 @@ import { toggleLike, toggleBookmark, addComment } from "@/actions/interactions"
 import { deletePost, updatePost } from "@/actions/posts"
 import { useState, useTransition } from "react"
 import { Send } from "lucide-react"
+import { useRouter } from "next/navigation"
+import { toast } from "sonner"
+
+export interface PostCardPost {
+  id: Post["id"]
+  createdAt: Post["createdAt"]
+  content: Post["content"]
+  resourceUrl: Post["resourceUrl"]
+  channel: Post["channel"]
+  authorId: Post["authorId"]
+  author: Pick<User, "id" | "name" | "image" | "role">
+  likes?: Like[]
+  bookmarks?: Bookmark[]
+  comments?: (Comment & { user: User })[]
+  _count?: {
+    likes: number
+    comments: number
+    bookmarks: number
+  }
+}
 
 interface PostCardProps {
-  post: Post & { 
-    author: User, 
-    likes?: Like[], 
-    bookmarks?: Bookmark[], 
-    comments?: (Comment & { user: User })[],
-    _count?: {
-      likes: number,
-      comments: number,
-      bookmarks: number,
-    }
-  }
+  post: PostCardPost
   currentUserId?: string
 }
 
@@ -36,6 +46,7 @@ export default function PostCard({ post, currentUserId }: PostCardProps) {
   const [isEditing, setIsEditing] = useState(false)
   const [editContent, setEditContent] = useState(post.content)
   const [isPendingEdit, startEditTransition] = useTransition()
+  const router = useRouter()
 
   const youtubeId = post.resourceUrl ? getYouTubeId(post.resourceUrl) : null
   
@@ -49,14 +60,24 @@ export default function PostCard({ post, currentUserId }: PostCardProps) {
   const handleLike = () => {
     if (!currentUserId) return
     startLikeTransition(async () => {
-      await toggleLike(post.id)
+      try {
+        await toggleLike(post.id)
+        router.refresh()
+      } catch {
+        toast.error("No se pudo actualizar el like.")
+      }
     })
   }
 
   const handleBookmark = () => {
     if (!currentUserId) return
     startBookmarkTransition(async () => {
-      await toggleBookmark(post.id)
+      try {
+        await toggleBookmark(post.id)
+        router.refresh()
+      } catch {
+        toast.error("No se pudo actualizar el guardado.")
+      }
     })
   }
 
@@ -64,9 +85,10 @@ export default function PostCard({ post, currentUserId }: PostCardProps) {
     try {
       await navigator.clipboard.writeText(`${window.location.origin}/post/${post.id}`)
       setCopied(true)
+      toast.success("Enlace copiado.")
       setTimeout(() => setCopied(false), 2000)
-    } catch (e) {
-      console.error("Error sharing", e)
+    } catch {
+      toast.error("No se pudo copiar el enlace.")
     }
   }
 
@@ -74,23 +96,41 @@ export default function PostCard({ post, currentUserId }: PostCardProps) {
     e.preventDefault()
     if (!currentUserId || !commentContent.trim()) return
     startCommentTransition(async () => {
-      await addComment(post.id, commentContent)
-      setCommentContent("")
+      try {
+        await addComment(post.id, commentContent)
+        setCommentContent("")
+        toast.success("Comentario publicado.")
+        router.refresh()
+      } catch {
+        toast.error("No se pudo publicar el comentario.")
+      }
     })
   }
 
   const handleDelete = () => {
     if (!confirm("¿Estás seguro de que quieres eliminar esta publicación?")) return
     startDeleteTransition(async () => {
-      await deletePost(post.id)
+      try {
+        await deletePost(post.id)
+        toast.success("Publicación eliminada.")
+        router.refresh()
+      } catch {
+        toast.error("No se pudo eliminar la publicación.")
+      }
     })
   }
 
   const handleEdit = () => {
     if (!editContent.trim() || editContent.length < 10) return
     startEditTransition(async () => {
-      await updatePost(post.id, editContent)
-      setIsEditing(false)
+      try {
+        await updatePost(post.id, editContent)
+        setIsEditing(false)
+        toast.success("Publicación actualizada.")
+        router.refresh()
+      } catch {
+        toast.error("No se pudo actualizar la publicación.")
+      }
     })
   }
 

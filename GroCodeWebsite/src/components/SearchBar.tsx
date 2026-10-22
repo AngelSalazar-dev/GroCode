@@ -6,10 +6,25 @@ import { motion, AnimatePresence } from "framer-motion"
 import { search } from "@/actions/search"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
+import { toast } from "sonner"
+
+interface SearchUser {
+  id: string
+  name: string | null
+  image: string | null
+  bio: string | null
+  role: string
+}
+
+interface SearchPost {
+  id: string
+  content: string
+  author: { name: string | null }
+}
 
 export default function SearchBar() {
   const [query, setQuery] = useState("")
-  const [results, setResults] = useState<{ users: any[]; posts: any[] }>({ users: [], posts: [] })
+  const [results, setResults] = useState<{ users: SearchUser[]; posts: SearchPost[] }>({ users: [], posts: [] })
   const [loading, setLoading] = useState(false)
   const [showResults, setShowResults] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -35,7 +50,9 @@ export default function SearchBar() {
           setResults(data)
           setShowResults(true)
         } catch {
-          // silently fail
+          setResults({ users: [], posts: [] })
+          setShowResults(true)
+          toast.error("No se pudo realizar la búsqueda.")
         } finally {
           setLoading(false)
         }

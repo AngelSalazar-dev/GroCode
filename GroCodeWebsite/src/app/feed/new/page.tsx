@@ -5,7 +5,7 @@ import { Send, Link as LinkIcon, Hash } from "lucide-react"
 
 export default async function NewPostPage() {
   const session = await auth()
-  if (!session) redirect("/api/auth/signin")
+  if (!session) redirect("/auth/signin")
 
   return (
     <div className="max-w-xl mx-auto py-10 px-4">

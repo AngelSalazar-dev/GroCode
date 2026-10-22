@@ -9,7 +9,7 @@ export default auth((req) => {
   const { nextUrl } = req
 
   const isApiAuthRoute = nextUrl.pathname.startsWith("/api/auth")
-  const isPublicRoute = ["/", "/auth/signin", "/auth/register"].includes(nextUrl.pathname)
+  const isPublicRoute = ["/", "/auth/signin", "/auth/register", "/auth/forgot-password"].includes(nextUrl.pathname)
   const isAuthRoute = ["/auth/signin", "/auth/register"].includes(nextUrl.pathname)
 
   if (isApiAuthRoute) return NextResponse.next()

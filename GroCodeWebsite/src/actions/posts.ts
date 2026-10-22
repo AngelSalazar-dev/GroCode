@@ -12,12 +12,15 @@ export async function createPost(formData: FormData) {
     throw new Error("No autorizado")
   }
 
-  const content = formData.get("content") as string
-  const resourceUrl = formData.get("resourceUrl") as string
-  const channel = formData.get("channel") as string || "general"
+  const content = String(formData.get("content") || "").trim()
+  const resourceUrl = String(formData.get("resourceUrl") || "").trim()
+  const channel = String(formData.get("channel") || "general").trim()
 
-  if (!content || content.length < 10) {
-    throw new Error("El contenido debe tener al menos 10 caracteres")
+  if (!content || content.length < 10 || content.length > 5000) {
+    throw new Error("El contenido debe tener entre 10 y 5000 caracteres")
+  }
+  if (resourceUrl && !/^https?:\/\/\S+$/i.test(resourceUrl)) {
+    throw new Error("La URL del recurso no es válida")
   }
 
   await prisma.post.create({
