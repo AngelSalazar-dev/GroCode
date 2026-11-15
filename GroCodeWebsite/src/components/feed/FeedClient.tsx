@@ -32,6 +32,7 @@ interface FeedClientProps {
 }
 
 import { useSearchParams } from "next/navigation"
+import Skeleton from "@/components/ui/Skeleton"
 
 export default function FeedClient({ posts, currentUserId }: FeedClientProps) {
   const searchParams = useSearchParams()
