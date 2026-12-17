@@ -47,6 +47,16 @@ assertAuthSecretConfigured()
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
   adapter: PrismaAdapter(prisma),
+  events: {
+    // GitHub only returns a verified primary email, so linking it proves ownership.
+    async linkAccount({ user, account }) {
+      if (account.provider !== "github" || !user.id) return
+      await prisma.user.updateMany({
+        where: { id: user.id, emailVerified: null },
+        data: { emailVerified: new Date() },
+      })
+    },
+  },
   providers: [
     GitHub({
       clientId: process.env.GITHUB_ID,

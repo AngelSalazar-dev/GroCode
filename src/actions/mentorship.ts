@@ -136,7 +136,7 @@ export async function respondToMentorshipRequest(
       content: accept
         ? `${session.user.name ?? "Tu mentor"} aceptó tu solicitud de mentoría.`
         : `${session.user.name ?? "El mentor"} rechazó tu solicitud por ahora.`,
-      link: `/profile/${request.seniorId}`,
+      link: accept ? `/mentorship/${requestId}` : `/profile/${request.seniorId}`,
       userId: request.juniorId,
       fromUserId: request.seniorId,
     })

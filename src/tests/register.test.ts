@@ -19,7 +19,12 @@ vi.mock("bcryptjs", () => ({
   default: { hash: vi.fn(async (value: string) => `hashed:${value}`) },
 }))
 
+// `after` needs a request scope; run the callback inline instead.
+vi.mock("next/server", () => ({ after: vi.fn(async (cb: () => unknown) => cb()) }))
+vi.mock("@/lib/tokens", () => ({ sendVerificationEmail: vi.fn(async () => true) }))
+
 const { prisma } = await import("@/lib/prisma")
+const { sendVerificationEmail } = await import("@/lib/tokens")
 const { registerUser } = await import("@/actions/register")
 const { resetRateLimits } = await import("@/lib/rate-limit")
 
@@ -50,6 +55,15 @@ describe("registerUser", () => {
 
     expect(result).toEqual({ success: true })
     expect(prisma.user.create).toHaveBeenCalledOnce()
+    expect(sendVerificationEmail).toHaveBeenCalledWith("test@example.com")
+  })
+
+  it("un fallo al enviar el email de verificación no rompe el registro", async () => {
+    ;(sendVerificationEmail as Mock).mockRejectedValueOnce(new Error("smtp down"))
+
+    const result = await registerUser(createMockFormData(validForm))
+
+    expect(result).toEqual({ success: true })
   })
 
   it("normaliza el email a minúsculas", async () => {

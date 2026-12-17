@@ -7,6 +7,8 @@ import { z } from "zod"
 import { getClientIp, limit } from "@/lib/rate-limit"
 import { normalizeEmail } from "@/lib/email"
 import { logger } from "@/lib/logger"
+import { after } from "next/server"
+import { sendVerificationEmail } from "@/lib/tokens"
 
 const RegisterSchema = z.object({
   name: z
@@ -71,6 +73,15 @@ export async function registerUser(formData: FormData): Promise<RegisterResult> 
 
     await prisma.user.create({
       data: { name, email, password: hashedPassword },
+    })
+
+    // A failed email must not fail the signup: the banner offers a resend.
+    after(async () => {
+      try {
+        await sendVerificationEmail(email)
+      } catch (error) {
+        logger.error("registerUser.verify_email_failed", { error })
+      }
     })
 
     return { success: true }

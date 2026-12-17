@@ -68,7 +68,12 @@ function SignInContent() {
         <div className="gro-card p-10 space-y-8 shadow-2xl">
           {registered && (
             <div className="p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-lg text-emerald-700 dark:text-emerald-500 text-xs font-bold text-center" role="status">
-              ¡Registro exitoso! Por favor inicia sesión.
+              ¡Registro exitoso! Te enviamos un email para confirmar tu cuenta. Ya puedes iniciar sesión.
+            </div>
+          )}
+          {searchParams.get("reset") && (
+            <div className="p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-lg text-emerald-700 dark:text-emerald-500 text-xs font-bold text-center" role="status">
+              Contraseña actualizada. Inicia sesión con la nueva.
             </div>
           )}
 
@@ -86,10 +91,13 @@ function SignInContent() {
               />
             </div>
             <div className="space-y-2">
-              <div className="flex items-center">
+              <div className="flex items-center justify-between">
                 <label htmlFor="password" className="text-xs font-bold uppercase tracking-wider text-muted">
                   Contraseña
                 </label>
+                <Link href="/auth/forgot-password" className="text-xs font-bold text-accent-gro hover:underline">
+                  ¿La olvidaste?
+                </Link>
               </div>
               <input 
                 id="password"

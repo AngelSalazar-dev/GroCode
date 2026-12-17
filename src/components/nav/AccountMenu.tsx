@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
-import { LogOut, Settings, ShieldCheck } from "lucide-react"
+import { LogOut, MessageSquare, Settings, ShieldCheck } from "lucide-react"
 import { logoutAction } from "@/actions/auth"
 import UserAvatar from "@/components/UserAvatar"
 
@@ -90,6 +90,15 @@ export default function AccountMenu({ user }: AccountMenuProps) {
           >
             <Settings className="w-4 h-4" />
             Tu perfil
+          </Link>
+
+          <Link
+            href="/mentorship"
+            role="menuitem"
+            className="flex items-center gap-2.5 px-4 py-2.5 text-sm font-semibold text-muted hover:text-foreground hover:bg-muted/5 transition-colors"
+          >
+            <MessageSquare className="w-4 h-4" />
+            Mis mentorías
           </Link>
 
           {isAdmin && (

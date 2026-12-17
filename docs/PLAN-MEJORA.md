@@ -67,6 +67,20 @@ abiertos o que este repo (más nuevo) todavía no cubre.
   disparo:** más de ~500 usuarios activos o evidencia real de spam. El
   intercambio sigue siendo un solo punto: `limit()`.
 
+- **I5 + I6 + I8 — implementados, sin probar contra BD real (26-nov-2026).**
+  Decisiones tomadas con la recomendación del plan: D5 = Brevo vía HTTP, gratis
+  (300/día, sin dominio propio; Resend gratis solo envía a tu propio correo sin
+  dominio) (`src/lib/mailer.ts`; sin `BREVO_API_KEY` en dev imprime el email en consola),
+  D7 = política suave (banner + postular a Senior exige email verificado),
+  D6 = polling cada 5 s. Tokens en `VerificationToken` guardados como SHA-256
+  (`src/lib/tokens.ts`). GitHub marca el email como verificado al vincular.
+  Chat: modelo `MentorshipMessage`, migración
+  `20261126000000_mentorship_messages`, páginas `/mentorship` y
+  `/mentorship/[id]`. `typecheck`, `lint`, **212 tests** y `build` en verde.
+  **Pendiente:** aplicar la migración (`npm run db:deploy`), configurar
+  `BREVO_API_KEY` + `EMAIL_FROM` (remitente verificado en Brevo), y probar el flujo
+  a mano. Riesgo conocido: cambiar la contraseña no revoca JWT ya emitidos.
+
 ## Resumen
 
 | # | Iteración | Cierra | Esfuerzo | Depende de |

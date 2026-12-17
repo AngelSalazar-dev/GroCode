@@ -6,7 +6,16 @@ import { hasSessionCookie } from "@/lib/session-cookie"
 const AUTH_PATHS = new Set(["/auth/signin", "/auth/register"])
 
 /** Routes reachable without a session, matched exactly. */
-const PUBLIC_PATHS = new Set(["/", "/auth/signin", "/auth/register", "/mentors"])
+const PUBLIC_PATHS = new Set([
+  "/",
+  "/auth/signin",
+  "/auth/register",
+  "/mentors",
+  // Reached from emailed links, often on a device with no session.
+  "/auth/forgot-password",
+  "/auth/reset-password",
+  "/auth/verify",
+])
 
 /**
  * Route prefixes reachable without a session.

@@ -108,6 +108,14 @@ export async function applySenior(
       return { error: "Ya tienes un rol avanzado" }
     }
 
+    const owner = await prisma.user.findUnique({
+      where: { id: session.user.id },
+      select: { emailVerified: true },
+    })
+    if (!owner?.emailVerified) {
+      return { error: "Confirma tu email antes de postular a Senior" }
+    }
+
     const existing = await prisma.seniorApplication.findUnique({
       where: { userId: session.user.id },
       select: { id: true, status: true },

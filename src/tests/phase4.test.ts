@@ -92,6 +92,16 @@ describe("applySenior: unicidad por usuario", () => {
     ;(prisma.seniorApplication.upsert as Mock).mockResolvedValue({
       status: "PENDING",
     })
+    ;(prisma.user.findUnique as Mock).mockResolvedValue({ emailVerified: new Date() })
+  })
+
+  it("una cuenta sin email verificado no puede postularse", async () => {
+    ;(prisma.user.findUnique as Mock).mockResolvedValue({ emailVerified: null })
+
+    const result = await applySenior(form)
+
+    expect(result).toEqual({ error: "Confirma tu email antes de postular a Senior" })
+    expect(prisma.seniorApplication.upsert).not.toHaveBeenCalled()
   })
 
   const form = {

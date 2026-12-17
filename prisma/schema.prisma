@@ -76,6 +76,8 @@ model User {
   // Roadmap
   roadmapProgress    RoadmapProgress[]
 
+  mentorshipMessages MentorshipMessage[]
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
@@ -197,6 +199,7 @@ model MentorshipRequest {
   createdAt DateTime      @default(now())
   updatedAt DateTime      @updatedAt
   respondedAt DateTime?
+  messages  MentorshipMessage[]
 
   @@unique([juniorId, seniorId])
   @@index([seniorId, status])
@@ -274,4 +277,17 @@ model RoadmapProgress {
   step RoadmapStep @relation(fields: [stepId], references: [id], onDelete: Cascade)
 
   @@id([userId, stepId])
+}
+
+/// Conversation inside an ACCEPTED MentorshipRequest. Read by polling.
+model MentorshipMessage {
+  id        String            @id @default(cuid())
+  body      String            @db.Text
+  requestId String
+  senderId  String
+  request   MentorshipRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  sender    User              @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  createdAt DateTime          @default(now())
+
+  @@index([requestId, createdAt])
 }

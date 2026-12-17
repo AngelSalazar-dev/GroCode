@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
+import Link from "next/link"
 import {
   createMentorshipRequest,
   respondToMentorshipRequest,
@@ -129,6 +130,12 @@ export default function RequestButtonClient({
           )}
           {isPending ? "Enviando..." : status ? SENT_LABEL[status] : "Solicitar Mentoría"}
         </button>
+      )}
+
+      {status === "ACCEPTED" && !incomingRequest && (
+        <Link href="/mentorship" className="block text-xs font-bold text-accent-gro text-center hover:underline min-h-11 leading-[2.75rem]">
+          Abrir conversación
+        </Link>
       )}
 
       {status === "REJECTED" && (
